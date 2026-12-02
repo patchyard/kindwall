@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.65.1",
     "@types/node": "^22.19.0",
     "@types/pg": "^8.15.0",
     "pg": "^8.16.0"
