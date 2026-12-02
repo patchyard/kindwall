@@ -1,0 +1,56 @@
+# Kindwall and its database.
+#
+#   cp .env.example .env
+#   docker compose up --build        then open http://localhost:3000
+#
+# For development, start only the database with `docker compose up -d db`.
+# To run a published image instead of building, set KINDWALL_IMAGE in .env
+# (e.g. ghcr.io/patchyard/kindwall:0.1.0), then `docker compose pull app && docker compose up -d`.
+
+name: kindwall
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kindwall}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kindwall}
+      POSTGRES_DB: ${POSTGRES_DB:-kindwall}
+    # Reachable from this machine only, on a port that leaves a local Postgres on 5432 alone.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54330}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: ${KINDWALL_IMAGE:-kindwall:local}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    # These describe the container itself, so they take precedence over .env.
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-kindwall}:${POSTGRES_PASSWORD:-kindwall}@db:5432/${POSTGRES_DB:-kindwall}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATA_DIR: /data
+      MIGRATE_ON_START: "true"
+    ports:
+      - "${KINDWALL_PORT:-3000}:3000"
+    volumes:
+      - app-data:/data
+
+volumes:
+  db-data:
+  app-data:

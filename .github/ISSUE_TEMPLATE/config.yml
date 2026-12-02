@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/patchyard/kindwall/security/advisories/new
+    about: Report vulnerabilities privately, as SECURITY.md describes.
+  - name: Question about setting it up
+    url: https://github.com/patchyard/kindwall/blob/main/docs/self-hosting.md
+    about: The self-hosting guide answers most installation questions. Still stuck? Open a bug report.

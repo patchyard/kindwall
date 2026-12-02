@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Local configuration and data
+.env
+.env.*
+!.env.example
+data/
+
+# End-to-end test output
+tests/e2e/results/
+tests/e2e/report/

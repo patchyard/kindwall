@@ -1,0 +1,53 @@
+name: Branch flow
+
+# Work flows one way: topic branches → develop → qa → main. Urgent fixes go hotfix/* → main and
+# are then merged back. This check fails a pull request aimed at the wrong branch, so it never
+# waits for review. See CONTRIBUTING.md.
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  direction:
+    name: Branch flow
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the source and target branches
+        env:
+          FROM: ${{ github.head_ref }}
+          TO: ${{ github.base_ref }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          refuse() {
+            echo "::error::A pull request from '$FROM' can't target '$TO'. $1"
+            exit 1
+          }
+
+          case "$TO" in
+            develop)
+              # Back-merges from main after a hotfix are allowed; so is anything from a fork.
+              [ "$FROM_FORK" = "true" ] && exit 0
+              case "$FROM" in
+                feature/* | fix/* | chore/* | docs/* | refactor/* | test/* | dependabot/* | main) exit 0 ;;
+                *) refuse "Name the branch feature/…, fix/…, chore/…, docs/…, refactor/… or test/…." ;;
+              esac
+              ;;
+            qa)
+              case "$FROM" in
+                develop | main) exit 0 ;;
+                *) refuse "Only develop is promoted to qa (and main, to bring back a hotfix)." ;;
+              esac
+              ;;
+            main)
+              case "$FROM" in
+                qa | hotfix/*) exit 0 ;;
+                *) refuse "Only qa and hotfix/* branches go into main." ;;
+              esac
+              ;;
+            *)
+              refuse "Open pull requests against develop."
+              ;;
+          esac

@@ -1,0 +1,33 @@
+name: An idea
+description: Something Kindwall could do, or do better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: situation
+    attributes:
+      label: The situation
+      description: Who runs into this, and what are they trying to get done?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would help
+      description: Describe the outcome; a screenshot or sketch is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: people
+    attributes:
+      label: Effect on the people who send testimonials
+      description: Would they see, share or have stored anything new? How would they agree to it?
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Helping
+      options:
+        - label: I'd like to build this (we'll agree on the approach in this issue first)

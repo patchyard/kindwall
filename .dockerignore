@@ -1,0 +1,16 @@
+# Only sources and manifests go into the build; everything listed here is rebuilt or unused.
+.git
+.github
+.turbo
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+tests/e2e/results
+tests/e2e/report
+data
+docs
+.env
+.env.*
+!.env.example
+.DS_Store

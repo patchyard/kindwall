@@ -1,0 +1,134 @@
+/*
+ * Kindwall design tokens.
+ *
+ * The idea: kind words collected on index cards, with the best lines run over with a marigold
+ * highlighter. Aubergine ink on cool paper, one violet accent for actions, and the highlighter
+ * used sparingly for the thing that matters on each screen.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Paper and ink */
+  --k-paper: #f6f5fa;
+  --k-sheet: #ffffff;
+  --k-sheet-2: #f1eff7;
+  --k-sheet-3: #e8e4f1;
+  --k-line: #e3dfec;
+  --k-line-strong: #c9c1d8;
+  --k-ink: #24172e;
+  --k-ink-2: #574a63;
+  --k-ink-3: #82778d;
+
+  /* Action colour */
+  --k-accent: #5b3fd6;
+  --k-accent-strong: #4429b8;
+  --k-accent-soft: #ece8fd;
+  --k-on-accent: #ffffff;
+
+  /* The highlighter */
+  --k-mark: #ffd44d;
+  --k-mark-soft: #fff4c7;
+  --k-mark-ink: #5a4100;
+
+  /* Status */
+  --k-good: #1d7a4b;
+  --k-good-soft: #e2f4e9;
+  --k-bad: #b4351f;
+  --k-bad-soft: #fbe6e1;
+  --k-warn: #8f5d00;
+  --k-warn-soft: #fff0d3;
+
+  /* Shape and depth */
+  --k-radius-s: 7px;
+  --k-radius: 11px;
+  --k-radius-l: 18px;
+  --k-shadow-1: 0 1px 2px rgb(36 23 46 / 7%), 0 0 0 1px rgb(36 23 46 / 3%);
+  --k-shadow-2: 0 12px 32px -12px rgb(36 23 46 / 22%), 0 2px 6px -2px rgb(36 23 46 / 8%);
+  --k-shadow-3: 0 30px 80px -20px rgb(36 23 46 / 35%);
+  --k-focus: 0 0 0 3px color-mix(in srgb, var(--k-accent) 40%, transparent);
+
+  /* Type */
+  --k-font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --k-font-ui: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --k-font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --k-text-xs: 0.75rem;
+  --k-text-sm: 0.8125rem;
+  --k-text-base: 0.9375rem;
+  --k-text-md: 1.0625rem;
+  --k-text-lg: 1.375rem;
+  --k-text-xl: 1.875rem;
+  --k-text-2xl: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+
+  /* Space */
+  --k-gap-1: 4px;
+  --k-gap-2: 8px;
+  --k-gap-3: 12px;
+  --k-gap-4: 16px;
+  --k-gap-5: 24px;
+  --k-gap-6: 32px;
+  --k-gap-7: 48px;
+
+  --k-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Dark: chosen in the dashboard, or following the system unless light was chosen. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --k-paper: #120d17;
+  --k-sheet: #1b1422;
+  --k-sheet-2: #241c2d;
+  --k-sheet-3: #2e2539;
+  --k-line: #33293e;
+  --k-line-strong: #4b3f58;
+  --k-ink: #f2ecf8;
+  --k-ink-2: #c3b8d0;
+  --k-ink-3: #92869f;
+  --k-accent: #a28dff;
+  --k-accent-strong: #bcadff;
+  --k-accent-soft: #2a2152;
+  --k-on-accent: #160e2d;
+  --k-mark: rgb(255 200 58 / 32%);
+  --k-mark-soft: rgb(255 200 58 / 13%);
+  --k-mark-ink: #ffd877;
+  --k-good: #66d49e;
+  --k-good-soft: #13301f;
+  --k-bad: #ff8c77;
+  --k-bad-soft: #3a1912;
+  --k-warn: #f1c15b;
+  --k-warn-soft: #33270d;
+  --k-shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 0 0 1px rgb(255 255 255 / 3%);
+  --k-shadow-2: 0 14px 36px -12px rgb(0 0 0 / 60%);
+  --k-shadow-3: 0 30px 80px -20px rgb(0 0 0 / 70%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --k-paper: #120d17;
+    --k-sheet: #1b1422;
+    --k-sheet-2: #241c2d;
+    --k-sheet-3: #2e2539;
+    --k-line: #33293e;
+    --k-line-strong: #4b3f58;
+    --k-ink: #f2ecf8;
+    --k-ink-2: #c3b8d0;
+    --k-ink-3: #92869f;
+    --k-accent: #a28dff;
+    --k-accent-strong: #bcadff;
+    --k-accent-soft: #2a2152;
+    --k-on-accent: #160e2d;
+    --k-mark: rgb(255 200 58 / 32%);
+    --k-mark-soft: rgb(255 200 58 / 13%);
+    --k-mark-ink: #ffd877;
+    --k-good: #66d49e;
+    --k-good-soft: #13301f;
+    --k-bad: #ff8c77;
+    --k-bad-soft: #3a1912;
+    --k-warn: #f1c15b;
+    --k-warn-soft: #33270d;
+    --k-shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 0 0 1px rgb(255 255 255 / 3%);
+    --k-shadow-2: 0 14px 36px -12px rgb(0 0 0 / 60%);
+    --k-shadow-3: 0 30px 80px -20px rgb(0 0 0 / 70%);
+  }
+}

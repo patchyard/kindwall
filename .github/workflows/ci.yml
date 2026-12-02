@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, qa, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, types and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: kindwall
+          POSTGRES_PASSWORD: kindwall
+          POSTGRES_DB: kindwall_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kindwall -d kindwall_test"
+          --health-interval 3s --health-timeout 3s --health-retries 40
+    env:
+      KINDWALL_TEST_DATABASE_URL: postgres://kindwall:kindwall@localhost:5432/kindwall_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: kindwall
+          POSTGRES_PASSWORD: kindwall
+          POSTGRES_DB: kindwall
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kindwall -d kindwall"
+          --health-interval 3s --health-timeout 3s --health-retries 40
+    env:
+      KINDWALL_E2E_DATABASE_URL: postgres://kindwall:kindwall@localhost:5432/kindwall_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Downloading Chromium and its system libraries occasionally times out; try a few times.
+      - name: Install Chromium
+        run: |
+          for attempt in 1 2 3; do
+            if pnpm --filter @kindwall/e2e exec playwright install --with-deps chromium; then
+              exit 0
+            fi
+            echo "Chromium install failed (attempt $attempt), retrying in 15 s"
+            sleep 15
+          done
+          exit 1
+      - run: pnpm e2e
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-report
+          path: |
+            tests/e2e/report
+            tests/e2e/results
+          retention-days: 7
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Kindwall as the README describes
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait --wait-timeout 240
+      - name: Health
+        run: curl --fail --silent --show-error http://localhost:3000/api/health
+      - name: Dashboard
+        run: curl --fail --silent --show-error http://localhost:3000/ | grep -q '<div id="root">'
+      - name: Widget
+        run: curl --fail --silent --show-error http://localhost:3000/embed.js | grep -q 'Kindwall embed'
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes

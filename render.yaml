@@ -1,0 +1,35 @@
+# Render Blueprint for Kindwall on the free plan, using the published image and an external
+# Postgres (a free Neon database works). Render asks for DATABASE_URL and generates APP_SECRET;
+# APP_URL defaults to the service's onrender.com address.
+#
+# The free plan's disk is erased on restart, so files are kept in Postgres and videos are
+# capped at 15 MB. Walkthrough: docs/self-hosting.md
+services:
+  - type: web
+    name: kindwall
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/patchyard/kindwall:0.1.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_SECRET
+        generateValue: true
+      - key: AUTO_GENERATE_SECRETS
+        value: "false"
+      - key: STORAGE_DRIVER
+        value: postgres
+      - key: MAX_IMAGE_BYTES
+        value: "2097152"
+      - key: MAX_VIDEO_BYTES
+        value: "15728640"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ALLOW_SIGNUP
+        value: "true"
+      - key: SMTP_URL
+        sync: false
+      - key: SMTP_FROM
+        sync: false

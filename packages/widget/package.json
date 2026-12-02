@@ -1,0 +1,28 @@
+{
+  "name": "@kindwall/widget",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "The Kindwall embed: renders a wall of testimonials inside a shadow root.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kindwall/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "jsdom": "^26.1.0",
+    "vitest": "^4.1.0"
+  },
+  "sideEffects": [
+    "./src/embed.ts"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["tsconfig.base.json"],
+  "globalPassThroughEnv": ["CI", "NODE_ENV", "KINDWALL_TEST_DATABASE_URL"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "typecheck": { "outputs": [] },
+    "test": { "outputs": [] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}
